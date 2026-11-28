@@ -35,7 +35,7 @@ if (!("buildingstuntime" in getroottable())) {
 		local extrakillcond = weapon.GetAttribute("add condition on kill extra", 0).tointeger()
 		if (extrakillcond)
 		{
-			GetPlayerFromUserID(params.userid).AddCondEx(extrahitselfcond, weapon.GetAttribute("add condition on kill extra time", 0), player)
+			GetPlayerFromUserID(params.userid).AddCondEx(extrakillcond, weapon.GetAttribute("add condition on kill extra time", 0), player)
 		}
 	}
 	function OnGameEvent_npc_hurt(params)
@@ -71,7 +71,7 @@ if (!("buildingstuntime" in getroottable())) {
 	{
 		local player = GetPlayerFromUserID(params.attacker)
 		local self = GetPlayerFromUserID(params.userid)
-		if (!player || !player.IsPlayer() || !self || !self.IsPlayer() || !("weaponid" in params))
+		if (!player || !player.IsPlayer() || !self || !self.IsPlayer() || !("weaponid" in params) || self == player)
 		{
 			return
 		}
