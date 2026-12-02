@@ -245,7 +245,7 @@ function PlayerHurtWearer(weapon,params)
 
 function OnTakeDamage(self,info)
 {
-	if (!self.IsPlayer() || info.GetAttacker() == self || !info.GetWeapon() || !info.GetWeapon().IsWeapon())
+	if (!self.IsPlayer() || info.GetAttacker() == self || !info.GetWeapon() || !info.GetWeapon().IsValid() || !info.GetWeapon().IsWeapon())
 	{
 		return
 	}

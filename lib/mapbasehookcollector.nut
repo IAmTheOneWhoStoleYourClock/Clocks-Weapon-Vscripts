@@ -91,10 +91,13 @@ function OnTakeDamage()
 	{
 		// The variable already exists, so these can modify it without any input from me.
 		// In cases where what we return matters, try our best to keep track of that?
-		local result = func[1](self,info)
-		if (result == false)
+		if (self && self.IsValid())
 		{
-			work = false
+			local result = func[1](self,info)
+			if (result == false)
+			{
+				work = false
+			}
 		}
 	}
 	return work
