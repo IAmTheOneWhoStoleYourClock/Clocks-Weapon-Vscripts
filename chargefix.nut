@@ -105,7 +105,7 @@ function ChargePulse()
 				if (!GetWearableAttribute(player,"no charge impact range", 0))
 				{
 					local center = player.GetOrigin() // Unlike base charge behaviour, we don't get shoot position. (Why did they get shoot position before?!?)
-					center.z += player.GetBoundingMaxs().z * 0.6
+					center.z += player.GetBoundingMaxs().z * 0.8
 					local endpos = center + (AngleVectors(player.EyeAngles()) * 48)
 					local trace = TraceHullComplex(center, endpos, Vector(-24,-24,-24), Vector(24,24,24), player, 33571367,0)
 					// Takes 2 points, min/max hull bounds, an ent to ignore, a trace mask, and a collision group to trace to a point using a hull. Returns a handle which can access all trace info.
@@ -113,22 +113,25 @@ function ChargePulse()
 					{
 						if (trace.Entity().IsPlayer())
 						{
-							local chargedmg = RemapValClamped(currCharge[playerindex], 90, 40, 15, 50) * GetWearableAttribute(player,"charge impact damage increased", 1) * GetWearableAttribute(player,"charge impact damage decreased", 1) * (1 + min(NetProps.GetPropInt(player, "m_Shared.m_iDecapitations") * 0.1, 0.5))
-							if (chargedmg > 0)
+							if (trace.Entity().GetTeam() != player.GetTeam())
 							{
-								local weapon = GetChargeWeapon(player)
-								trace.Entity().ApplyAbsVelocityImpulse((player.GetAbsVelocity().Normalized() + Vector(0,0,2)) * chargedmg * 2)
-								trace.Entity().TakeDamageCustom(weapon, player, weapon, (player.GetAbsVelocity().Normalized() * chargedmg), trace.EndPos() - Vector(0,0,-10), chargedmg, 4, 23)
-								player.EmitSound("DemoCharge.HitFleshRange")
-								// (hInflictor, hAttacker, hWeapon, vecDamageForce, vecDamagePosition, flDamage, nDamageType, nCustomDamageType)
+								local chargedmg = RemapValClamped(currCharge[playerindex], 90, 40, 15, 50) * GetWearableAttribute(player,"charge impact damage increased", 1) * GetWearableAttribute(player,"charge impact damage decreased", 1) * (1 + min(NetProps.GetPropInt(player, "m_Shared.m_iDecapitations") * 0.1, 0.5))
+								if (chargedmg > 0)
+								{
+									local weapon = GetChargeWeapon(player)
+									trace.Entity().ApplyAbsVelocityImpulse((player.GetAbsVelocity().Normalized() + Vector(0,0,2)) * chargedmg * 2)
+									trace.Entity().TakeDamageCustom(weapon, player, weapon, (player.GetAbsVelocity().Normalized() * chargedmg), trace.EndPos() - Vector(0,0,-10), chargedmg, 4, 23)
+									player.EmitSound("DemoCharge.HitFleshRange")
+									// (hInflictor, hAttacker, hWeapon, vecDamageForce, vecDamagePosition, flDamage, nDamageType, nCustomDamageType)
+								}
+								else
+								{
+									player.EmitSound("DemoCharge.HitWorld")
+								}
+								isCharging[playerindex] = false
+								currCharge[playerindex] = chargeEnd[playerindex]
+								EndCharge(player)
 							}
-							else
-							{
-								player.EmitSound("DemoCharge.HitWorld")
-							}
-							isCharging[playerindex] = false
-							currCharge[playerindex] = chargeEnd[playerindex]
-							EndCharge(player)
 						}
 						else if (TraceHullComplex(center, endpos, Vector(-24,-24,-24), Vector(24,24,24), player, 16935,0).Entity() == trace.Entity()) //HACK BECAUSE THIS GAME IS AWFUL AND I HATE IT
 						{
