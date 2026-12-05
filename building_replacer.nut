@@ -489,6 +489,71 @@ function OnEntityCreatedBuilding(entity)
 			building.SetContextThink("PostUpgradedObject", PostUpgradedObject, 0.015);
 		}
 	}
+
+	function OnGameEvent_object_destroyed(params) {
+		local player = GetPlayerFromUserID(params.userid)
+		if (params.objecttype == 1)
+		{
+			local buildings = GetPlayerActiveBuildings(player)
+			// Looking at this gives me a headache but any comments here would just be redundant I think
+			for (local i = 2; i < 4; i++)
+			{
+				local k = 0
+				while (k < buildings[i].len())
+				{
+					k++;
+					local building = buildings[i][k]
+					if (!building || !building.IsValid())
+					{
+						continue
+					}
+					local scope = building.GetScriptScope()
+					if (!scope)
+					{
+						continue
+					}
+					if (scope.maxlevel != 1)
+					{
+						scope.currlevel = 1
+						NetProps.SetPropInt(building, "m_bIsUpgradable", 1)
+					}
+
+				}
+			}
+		}
+	}
+
+	function OnGameEvent_object_detonated(params) {
+		local player = GetPlayerFromUserID(params.userid)
+		if (params.objecttype == 1)
+		{
+			local buildings = GetPlayerActiveBuildings(player)
+			// Looking at this gives me a headache but any comments here would just be redundant I think
+			for (local i = 2; i < 4; i++)
+			{
+				local k = 0
+				while (k < buildings[i].len())
+				{
+					k++;
+					local building = buildings[i][k]
+					if (!building || !building.IsValid())
+					{
+						continue
+					}
+					local scope = building.GetScriptScope()
+					if (!scope)
+					{
+						continue
+					}
+					if (scope.maxlevel != 1)
+					{
+						scope.currlevel = 1
+						NetProps.SetPropInt(building, "m_bIsUpgradable", 1)
+					}
+				}
+			}
+		}
+	}
 }
 
 // This is nessesary to make the above work. You can also place these functions inside of a table and collect said table, but i've done is this way because I feel like it.
