@@ -515,6 +515,7 @@ function OnEntityCreatedBuilding(entity)
 					if (scope.maxlevel != 1)
 					{
 						scope.currlevel = 1
+						SetBuildingModel(building, 2)
 						NetProps.SetPropInt(building, "m_bIsUpgradable", 1)
 					}
 
@@ -548,6 +549,7 @@ function OnEntityCreatedBuilding(entity)
 					if (scope.maxlevel != 1)
 					{
 						scope.currlevel = 1
+						SetBuildingModel(building, 2)
 						NetProps.SetPropInt(building, "m_bIsUpgradable", 1)
 					}
 				}
