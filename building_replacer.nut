@@ -501,8 +501,8 @@ function OnEntityCreatedBuilding(entity)
 				local k = 0
 				while (k < buildings[i].len())
 				{
-					k++;
 					local building = buildings[i][k]
+					k++;
 					if (!building || !building.IsValid())
 					{
 						continue
@@ -517,6 +517,7 @@ function OnEntityCreatedBuilding(entity)
 						scope.currlevel = 1
 						SetBuildingModel(building, 2)
 						NetProps.SetPropInt(building, "m_bIsUpgradable", 1)
+						NetProps.SetPropInt(building, "m_iUpgradeMetalRequired", scope.metallvls[0])
 					}
 
 				}
@@ -535,8 +536,8 @@ function OnEntityCreatedBuilding(entity)
 				local k = 0
 				while (k < buildings[i].len())
 				{
-					k++;
 					local building = buildings[i][k]
+					k++;
 					if (!building || !building.IsValid())
 					{
 						continue
@@ -551,6 +552,7 @@ function OnEntityCreatedBuilding(entity)
 						scope.currlevel = 1
 						SetBuildingModel(building, 2)
 						NetProps.SetPropInt(building, "m_bIsUpgradable", 1)
+						NetProps.SetPropInt(building, "m_iUpgradeMetalRequired", scope.metallvls[0])
 					}
 				}
 			}
