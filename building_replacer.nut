@@ -771,7 +771,7 @@ function ApplyBuildingProjVelAndSpread(entity, MOOF, PD, isgrenade)
 
 function FireBullets()
 {
-	if (self.GetClassname() != "obj_sentrygun" && IsScriptedBuilding(self)) // Is there anything else that even runs this in tf2?
+	if (!self || self.GetClassname() != "obj_sentrygun" || !IsScriptedBuilding(self)) // Is there anything else that even runs this in tf2?
 	{
 		return true
 	}
