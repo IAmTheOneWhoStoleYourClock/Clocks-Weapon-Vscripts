@@ -149,7 +149,7 @@ function ChargePulse()
 		{
 			currCharge[playerindex] = clamp(currCharge[playerindex] + (0.125 * player.GetChargeRechargeTime()),0,100)
 			local chargecost = 100 * GetWearableAttribute(player, "charge cost", 1)
-			if (currCharge[playerindex] >= chargecost && player.GetButtons() & 2048 && player.IsInValidState() && !player.GetGrapplingHookTarget() && player.GetContext("charge type") != "display")
+			if (currCharge[playerindex] >= chargecost && player.GetButtons() & 2048 && player.IsInValidState() && !player.GetGrapplingHookTarget() && player.GetContext("charge type") != "display" && lastCharge[playerindex] + GetWearableAttribute(player, "charge delay", 0) < Time())
 			{
 				currCharge[playerindex] = ExecuteCharge(player, player.GetContext("charge type"), currCharge[playerindex], chargecost)
 			}
