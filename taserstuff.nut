@@ -52,7 +52,7 @@ IncludeScript("lib/clocksutils.nut");
 			return
 		}
 
-		local boostamount = weapon.GetAttribute("taser charge on hit add", 0) + (params.damageamount * weapon.GetAttribute("taser charge on hit percent", 0) * GetWearableAttribute(player, "taser charge on hit percent wearer", 0))
+		local boostamount = weapon.GetAttribute("taser charge on hit add", 0) + (params.damageamount * (weapon.GetAttribute("taser charge on hit percent", 0) + GetWearableAttribute(player, "taser charge on hit percent wearer", 0)))
 		if (boostamount)
 		{
 			AddTaserTime(taser, -boostamount)
@@ -174,7 +174,7 @@ function SetTaserTime(player, taser, amount)
 
 function AddTaserTime(taser, amount)
 {
-	NetProps.SetPropFloat(weapon,"m_flEffectBarRegenTime", NetProps.GetPropFloat(weapon,"m_flEffectBarRegenTime") + amount)
+	NetProps.SetPropFloat(taser,"m_flEffectBarRegenTime", NetProps.GetPropFloat(taser,"m_flEffectBarRegenTime") + amount)
 }
 
 __CollectGameEventCallbacks(TaserStuffEventTable)
