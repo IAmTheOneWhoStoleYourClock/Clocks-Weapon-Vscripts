@@ -241,13 +241,14 @@
 {
 	"channel"		"CHAN_STATIC"
 	"volume"		"1"
+
 	"soundlevel"	"SNDLVL_94dB"
 
 	"rndwave"			
 	{
-		"wave"		"vo/civilian_PainCrticialDeath01.mp3"
-		"wave"		"vo/civilian_PainCrticialDeath02.mp3" // OH GOD
-		"wave"		"vo/civilian_PainCrticialDeath02.mp3"
-		"wave"		"vo/civilian_PainCrticialDeath03.mp3"
+		"wave"		"vo/civilian_paincriticaldeath01.mp3"
+		"wave"		"vo/civilian_paincriticaldeath02.mp3"
+		"wave"		"vo/civilian_paincriticaldeath02.mp3"
+		"wave"		"vo/civilian_paincriticaldeath03.mp3"
 	}
 }
