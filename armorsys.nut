@@ -6,7 +6,7 @@ armoredplayers <- []
 playercurrarmor <- array(PLAYERCAP, 0)
 
 Convars.RegisterConvar("cvs_armor_base_protection", "0.8", "How much protection armor provides baseline", 0)
-Convars.RegisterConvar("cvs_armor_base_ratio", "2", "How much damage it takes to consume an armor baseline", 0)
+Convars.RegisterConvar("cvs_armor_base_ratio", "1", "How much damage it takes to consume an armor baseline", 0)
 Convars.RegisterConvar("cvs_armor_explosive_weakness", "2", "How much more damage explosives do to armor", 0)
 
 ::ArmorEventTable <- {

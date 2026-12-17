@@ -1,7 +1,10 @@
 "armor cap"
 // How high your armor should be allowed to go. This regenerates with ammo.
-// I have it at 1:1 because I set player_old_armor to 0, however, the plugin does not do this automatically for compatability reasons.
-// If player_old_armor is 1, it's 1:2 (1 armor per 2 damage)
+// I have armor protection at 1:1 by defualt. This is different from Base TF2C,
+// where this is 1;2 (1 armor for every 2 damage). This is because this is dumb and I don't like it.
+// cvs_armor_base_ratio changes this.
+// cvs_armor_base_protection changes how much of the incoming damage armor protects you from, this is 80% by default.
+// Note that armor has a double weakness to explosive by default, you can change this with cvs_armor_explosive_weakness.
 "mult armor damage ratio"
 // How much armor is equivelent to 1 damage
 "mult armor protection"
