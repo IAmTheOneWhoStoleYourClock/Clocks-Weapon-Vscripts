@@ -137,7 +137,7 @@ IncludeScript("lib/clocksutils.nut");
 			return
 		}
 
-		local boostamount = weapon.GetAttribute("umbrella boost on hit add", 0) + (params.damageamount * weapon.GetAttribute("umbrella boost on hit percent", 0) * GetWearableAttribute(player, "umbrella boost on hit percent wearer", 0))
+		local boostamount = weapon.GetAttribute("umbrella boost on hit add", 0) + (params.damageamount * (weapon.GetAttribute("umbrella boost on hit percent", 0) + GetWearableAttribute(player, "umbrella boost on hit percent wearer", 0)))
 		if (boostamount)
 		{
 			DelayMod(umbrella, -boostamount)
