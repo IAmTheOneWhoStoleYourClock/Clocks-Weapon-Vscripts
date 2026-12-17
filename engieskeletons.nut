@@ -68,31 +68,30 @@ function Skeletons()
 				local skeletoncost = weapon.GetAttribute("engie skeleton metal cost", 0)
 				local skeletonhealthcost = weapon.GetAttribute("engie skeleton health cost", 0)
 				local skeletonubercost = weapon.GetAttribute("engie skeleton uber cost", 0)
+				local canpay = true
+				local uberweapon
 				if (skeletonubercost)
 				{
-					local weapon = GetWeaponByClass(player, "tf_weapon_medigun")
-					if (weapon == null)
+					uberweapon = GetWeaponByClass(player, "tf_weapon_medigun")
+					if (uberweapon == null)
 					{
-						weapon = GetWeaponByClass(player, "tf2c_weapon_heallauncher")
+						uberweapon = GetWeaponByClass(player, "tf2c_weapon_heallauncher")
 					}
-					if (weapon == null)
+					if (uberweapon == null)
 					{
 						EmitSoundOnClient("Player.UseDeny",player)
 						continue
 					}
-					local uber = NetProps.GetPropFloat(weapon, "m_flChargeLevel")
-					skeletonubercost *= weapon.GetAttribute("ubercharge rate bonus", 1) * weapon.GetAttribute("ubercharge rate penalty", 1) * weapon.GetAttribute("ubercharge rate penalty VSCRIPT", 1)
-					if (uber >= skeletonubercost)
-					{
-						NetProps.SetPropFloat(weapon, "m_flChargeLevel", uber - skeletonubercost)
-					}
-					else
+					local uber = NetProps.GetPropFloat(uberweapon, "m_flChargeLevel")
+					skeletonubercost *= uberweapon.GetAttribute("ubercharge rate bonus", 1) * uberweapon.GetAttribute("ubercharge rate penalty", 1) * uberweapon.GetAttribute("ubercharge rate penalty VSCRIPT", 1)
+					if (uber < skeletonubercost)
 					{
 						EmitSoundOnClient("Player.UseDeny",player)
+						canpay = false
 						continue
 					}
 				}
-				if (ammocount >= skeletoncost && skeletonhealthcost < player.GetHealth())
+				if (canpay && ammocount >= skeletoncost && skeletonhealthcost < player.GetHealth())
 				{
 					local ownerindex = player.GetEntityIndex()
 					//Don't allow them to make too many skeletons
@@ -121,6 +120,7 @@ function Skeletons()
 						local viewmodel = NetProps.GetPropEntity(player, "m_hViewModel")
 						local animindex = viewmodel.LookupSequence(weapon.GetAttributeString("engie skeleton animation", ""))
 						viewmodel.SetCycle(0)
+						viewmodel.ResetSequenceInfo()
 						viewmodel.ResetSequence(1)
 						viewmodel.SetCycle(0)
 						viewmodel.ResetSequenceInfo()
@@ -142,6 +142,10 @@ function Skeletons()
 						{
 							player.TakeDamageEx(weapon, player, weapon, Vector(0,0,0) player.GetOrigin() + Vector(0,0,50), skeletonhealthcost,2064);
 						}
+						if (skeletonubercost)
+						{
+							NetProps.SetPropFloat(uberweapon, "m_flChargeLevel", uber - skeletonubercost)
+						}
 					}
 					else
 					{
@@ -162,17 +166,36 @@ UniqueRepeatingFunctionInTime(Skeletons, 0)
 function ForceWeaponAnim(entity, animationindex, starttime, endtime, idleanim)
 {
 	local completion = (Time() - starttime)/(endtime - starttime)
+	if (entity.GetSequence() != animationindex && completion < 0.4)
+	{
+		entity.SetCycle(completion)
+		entity.SetSequence(animationindex)
+		return false
+	}
+	else if (completion > 0.4)
+	{
+		return false
+	}
+}
+
+/*
+function ForceWeaponAnim(entity, animationindex, starttime, endtime, idleanim)
+{
+	local completion = (Time() - starttime)/(endtime - starttime)
+	entity.SetCycle(completion)
 	if (completion > 1)
 	{
+		entity.SetSequence(idleanim)
 		entity.ResetSequence(idleanim)
 		return false
 	}
-	else if (entity.GetSequence() != animationindex)
+	else if (entity.GetSequence() != animationindex && completion < 0.8)
 	{
+		entity.SetCycle(completion)
 		entity.SetSequence(animationindex)
-		entity.SetCycle(completion - 0.04)
 	}
 }
+*/
 
 function skeletonexplode()
 {
