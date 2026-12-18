@@ -14,6 +14,13 @@
 "cond on customtype cond"
 "cond on customtype time"
 // Apply a condition if the attack has this custom type, this is processed BEFORE the override attributes. (Headshot is 1, and Backstab is 2 btw!)
+"self cond on damagetype"
+"self cond on damagetype cond"
+"self cond on damagetype time"
+"self cond on customtype"
+"self cond on customtype cond"
+"self cond on customtype time"
+// Same as above, but the condition is applied to yourself.
 
 Damage type flags (INFORMATION HERE MAY NOT BE COMPLETE): 
 DMG_CRUSH					1 - Used for physics damage? I think?
