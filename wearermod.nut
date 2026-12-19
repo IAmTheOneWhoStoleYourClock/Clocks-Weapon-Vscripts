@@ -31,11 +31,7 @@ IncludeScript("lib/clocksutils.nut")
 
 		AttributeWeaponInSlot(player, 2, "swing speed VSCRIPT", GetWearableAttribute(player, "melee swing speed",1))
 
-		local wearerhealonkill = GetWearableAttribute(player, "heal on kill wearer", 0)
-		if (wearerhealonkill)
-		{
-			AddWearerAttribute(player, "heal on kill VSCRIPT", wearerhealonkill)
-		}
+		AddWearerAttribute(player, "heal on kill VSCRIPT", GetWearableAttribute(player, "heal on kill wearer", 0))
 
 		for (local i = 0; i < MAXWEAPONS; i++)
 		{

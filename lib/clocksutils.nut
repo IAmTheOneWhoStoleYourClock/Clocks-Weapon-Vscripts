@@ -202,10 +202,10 @@ function FrameCheck()
 		{
 			FLIGHTPROCS[player.GetEntityIndex()] = 0
 		}
-		if (player.GetActiveWeapon() != CURRENTWEAPON[player.GetEntityIndex()] && weapon)
+		if (weapon != CURRENTWEAPON[player.GetEntityIndex()] && weapon && weapon.IsValid())
 		{
 			player.AcceptInput("fireuser3", "", null, null)
-			CURRENTWEAPON[player.GetEntityIndex()] = player.GetActiveWeapon()
+			CURRENTWEAPON[player.GetEntityIndex()] = weapon
 			LASTATTACK[player.GetEntityIndex()] = NetProps.GetPropFloat(weapon, "m_flLastFireTime")
 		}
 
