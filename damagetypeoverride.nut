@@ -36,12 +36,12 @@ function OnTakeDamage(self,info)
 		{
 			info.GetAttacker().AddCondEx(weapon.GetAttribute("self cond on damagetype cond", 0),weapon.GetAttribute("self cond on damagetype time", 0),info.GetAttacker())
 		}
-		local COC = weapon.GetAttribute("cond on customtype", 0).tointeger()
+		local COC = weapon.GetAttribute("cond on customtype", -1).tointeger()
 		if (COC == info.GetDamageCustom())
 		{
 			self.AddCondEx(weapon.GetAttribute("cond on customtype cond", 0),weapon.GetAttribute("cond on customtype time", 0),info.GetAttacker())
 		}
-		local SCOC = weapon.GetAttribute("self cond on customtype", 0).tointeger()
+		local SCOC = weapon.GetAttribute("self cond on customtype", -1).tointeger()
 		if (SCOC == info.GetDamageCustom())
 		{
 			info.GetAttacker().AddCondEx(weapon.GetAttribute("self cond on customtype cond", 0),weapon.GetAttribute("self cond on customtype time", 0),info.GetAttacker())
