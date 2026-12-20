@@ -1,0 +1,71 @@
+{level}
+// level of the building (1 for level 1, etc)
+"speedpad duration per level"
+// The amount of time the effect should last per level (ex "5 6 7")
+// "5 6 7" by default
+"speedpad cond per level"
+// The condition to apply when using the speedpad
+// Always 32 by default
+"speedpad player attribs level {level}"
+// What attribute should be applied onto the player for the duration?
+// Input as 'atrribname' value (ex: "speedpad player attribs level {level}"	"'max health additive bonus' 100")
+"speedpad weapon attribs level {level}"
+// What attribute should be applied to all of the weapons of the player for the duration?
+// Input as 'atrribname' value (ex: "speedpad weapon attribs level {level}"	"'damage bonus' 1.2")
+
+       		"9101"
+		{
+			"name"					"speedpad duration per level"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9102"
+		{
+			"name"					"speedpad cond per level"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9103"
+		{
+			"name"					"speedpad player attribs level 1"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9104"
+		{
+			"name"					"speedpad player attribs level 2"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9105"
+		{
+			"name"					"speedpad player attribs level 3"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9106"
+		{
+			"name"					"speedpad weapon attribs level 1"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9107"
+		{
+			"name"					"speedpad weapon attribs level 2"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
+		"9108"
+		{
+			"name"					"speedpad weapon attribs level 3"
+			"attribute_type"		"string"
+			"description_format"	"value_is_additive"
+			"effect_type"			"neutral"
+		}
