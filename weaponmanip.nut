@@ -38,6 +38,8 @@ IncludeScript("lib/clocksutils.nut");
 	}
 }
 
+__CollectGameEventCallbacks(WeaponManipTable)
+
 function MedievalMyMode(player)
 {
 	for (local i = 0; i < MAXWEAPONS; i++)
@@ -79,14 +81,12 @@ function MedievalMyMode(player)
 		{
 			try
 			{
-				wearable.Destroy()
+				local buffer = wearable
+				wearable = player.FirstMoveChild()
+				buffer.Destroy()
 			}
 			catch (e)
-			{
-				wearable = player.FirstMoveChild()
-			}
+			{}
 		}
 	}
 }
-
-__CollectGameEventCallbacks(WeaponManipTable)
