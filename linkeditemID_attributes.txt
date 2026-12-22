@@ -4,6 +4,8 @@
 // Enables "linked item tactician name"
 "linked item tactician name"
 // "linked item id" but it only works when the player has a weapon that has "tactician bonus enable"
+"tactician self detruct"
+// this weapon will remove itself when linking if tactician bonus is enabled
 
 //
 // FAIR WARNING, LIKE THE ATTRIBUTE THIS IS EMULATING, THIS IS *EXTREMELY* JANKY!
@@ -36,5 +38,12 @@
 			"description_format"	"value_is_additive"
 			"custom_color"			"163 118 14 255"
 			"effect_type"	"positive"
+		}
+		"10003"
+		{
+			"name"	"tactician self detruct"
+			"description_format"	"value_is_additive"
+			"hidden"	"1"
+			"effect_type"	"neutral"
 		}
 

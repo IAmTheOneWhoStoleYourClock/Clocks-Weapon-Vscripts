@@ -18,6 +18,7 @@ if (!("lockedplayers" in getroottable())) {
 	{
 		local player = GetPlayerFromUserID(params.userid)
 		player.ConnectOutput("OnUser3" "CurrWeaponTrack")
+		lockedplayers[player.GetEntityIndex()] = false
 	}
 	function OnGameEvent_post_inventory_application(params)
 	{
@@ -60,6 +61,10 @@ function WeaponParseLinked(player, weapon)
 	}
 	else if (tacticianlinkedname != "" && enabletactician > 0)
 	{
+		if (weapon.GetAttribute("tactician self destruct", 0))
+		{
+			weapon.Destroy()
+		}
 		player.GenerateAndWearItem(tacticianlinkedname)
 		return true
 	}
