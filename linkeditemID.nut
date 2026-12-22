@@ -60,7 +60,7 @@ function WeaponParseLinked(player, weapon)
 	}
 	else if (tacticianlinkedname != "" && enabletactician > 0)
 	{
-		player.GenerateAndWearItem(linkedname)
+		player.GenerateAndWearItem(tacticianlinkedname)
 		return true
 	}
 	else
