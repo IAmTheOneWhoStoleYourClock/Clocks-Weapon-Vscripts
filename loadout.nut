@@ -217,7 +217,7 @@ local locked = false
 				}
 
 				// kill error prevention hack
-				if (!wearable)
+				if (!wearable || !wearable.IsValid())
 				{
 					wearable = player.FirstMoveChild()
 				}
