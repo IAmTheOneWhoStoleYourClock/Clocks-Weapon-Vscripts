@@ -79,8 +79,10 @@ function MedievalMyMode(player)
 	{
 		stupidstupid = false
 		if (!startswith(wearable.GetClassname(),"tf_wearable"))
+		{
 			wearable = wearable.NextMovePeer()
 			continue
+		}
 		if (!wearable.GetAttribute("allowed in medieval mode", 0) && NetProps.GetPropInt(wearable, "m_AttributeManager.m_Item.m_iItemDefinitionIndex") != 65535)
 		{
 			try
