@@ -3,7 +3,7 @@
 //
 // Known issues:
 // 
-// Condition 78 is PERMENANTLY occupied by this. DO NOT USE IT ON ANY CW!!!!!
+// Guh
 //
 
 IncludeScript("lib/clocksutils.nut");
@@ -17,37 +17,44 @@ if (!("auras" in getroottable())) {
 ::AurasTable <- {
 	function OnGameEvent_post_inventory_application(params)
 	{
-		local player = GetPlayerFromUserID(params.userid)
-		foreach (aura in auras)
-		{
-			if (player == aura[0])
-			{
-				auras.remove(auras.find(aura))
-			}
-		}
-
-		local auraradius = GetWearableAttribute(player,"custom aura", 0)
-		if (auraradius <= 0)
-		{
-			return
-		}
-		local auracond = GetWearableAttribute(player,"custom aura cond", 0)
-		local auraplayerattrib = GetWearableAttributeString(player,"custom aura player attrib", "")
-		local auraweaponattrib = GetWearableAttributeString(player,"custom aura weapon attrib", "")
-		local auraheal = GetWearableAttribute(player,"custom aura heal", 0)
-		local aurahealtime = GetWearableAttribute(player,"custom aura heal time", 0)
-		local selfeffect = GetWearableAttribute(player,"custom aura affect self", 0)
-		local auragroup = GetWearableAttribute(player,"custom aura group", 0).tointeger()
-		local aurapriority = GetWearableAttribute(player,"custom aura priority", 0).tointeger()
-		local auraammo = GetWearableAttribute(player,"custom aura ammo", 0)
-		local auraammotime = GetWearableAttribute(player,"custom aura ammo time", 0)
-		local auraammoslot = GetWearableAttribute(player,"custom aura slot", 0)
-		if (aurahealtime < 0.5)
-		{
-			aurahealtime = 0.5
-		}
-		auras.append([player, auraradius, auracond, ProcessStringAttrib(auraplayerattrib), ProcessStringAttrib(auraweaponattrib), auraheal, aurahealtime, selfeffect, auragroup, aurapriority, auraammo, auraammotime, auraammoslot])
+		FunctionInTime(Applyauras, 0, [GetPlayerFromUserID(params.userid)])
 	}
+}
+
+function Applyauras(player)
+{
+	foreach (aura in auras)
+	{
+		if (player == aura[0])
+		{
+			auras.remove(auras.find(aura))
+		}
+	}
+
+	local auraradius = GetWearableAttribute(player,"custom aura", 0)
+	if (auraradius <= 0)
+	{
+		return
+	}
+	local auracond = GetWearableAttribute(player,"custom aura cond", 0)
+	local auraplayerattrib = GetWearableAttributeString(player,"custom aura player attrib", "")
+	local auraweaponattrib = GetWearableAttributeString(player,"custom aura weapon attrib", "")
+	local auraheal = GetWearableAttribute(player,"custom aura heal", 0)
+	local aurahealtime = GetWearableAttribute(player,"custom aura heal time", 0)
+	local selfeffect = GetWearableAttribute(player,"custom aura affect self", 0)
+	local auragroup = GetWearableAttribute(player,"custom aura group", 0).tointeger()
+	local aurapriority = GetWearableAttribute(player,"custom aura priority", 0).tointeger()
+	local auraammo = GetWearableAttribute(player,"custom aura ammo", 0)
+	local auraammotime = GetWearableAttribute(player,"custom aura ammo time", 0)
+	local auraammoslot = GetWearableAttribute(player,"custom aura slot", 0)
+	local auraenemies = GetWearableAttribute(player,"custom aura targets enemies", 0) ? true : false
+	local auravscond = ""
+	local auracrouchonly = GetWearableAttribute(player,"custom aura crouch", 0) ? true : false
+	if (aurahealtime < 0.5)
+	{
+		aurahealtime = 0.5
+	}
+	auras.append([player, auraradius, auracond, ProcessStringAttrib(auraplayerattrib), ProcessStringAttrib(auraweaponattrib), auraheal, aurahealtime, selfeffect, auragroup, aurapriority, auraammo, auraammotime, auraammoslot, auraenemies, auravscond, auracrouchonly])
 }
 
 __CollectGameEventCallbacks(AurasTable)
@@ -67,10 +74,14 @@ function CivCheck()
 		{
 			continue
 		}
+		if (aura[15] && (!(NetProps.GetPropInt(player, "m_fFlags") & FL_DUCKING)|| Time() - NetProps.GetPropFloat(player, "m_Shared.m_flDuckTimer") < 1 || NetProps.GetPropEntity(player, "m_hGroundEntity") == null))
+		{
+			continue
+		}
 		local targets = Entities.GetAllClassnameInRadius("player", player.GetOrigin(), aura[1])
 		foreach (target in targets)
 		{
-			if ((target != player && target.GetTeam() == player.GetTeam() && TraceLine(target.EyePosition(), player.EyePosition(), player) == 1) || (aura[7] && target == player))
+			if ((target != player && ((!aura[13] && target.GetTeam() == player.GetTeam()) || (aura[13] && target.GetTeam() != player.GetTeam()) ) && TraceLine(target.EyePosition(), player.EyePosition(), player) == 1) || (aura[7] && target == player))
 			{
 				local found = false
 				if (aura[8] != 0)
@@ -111,11 +122,17 @@ function CivCheck()
 		}
 		if (aura[3][0] != "")
 		{
-			target.AddCustomAttribute(aura[3][0], aura[3][1], 0.55)
+			for (local i = 0; i < aura[3].len(); i += 2)
+			{
+				target.AddCustomAttribute(aura[3][i], aura[3][i+1], 0.55)
+			}
 		}
 		if (aura[4][0] != "")
 		{
-			AddTimedWearerAttribute(target, aura[4][0], aura[4][1], 0.55)
+			for (local i = 0; i < aura[4].len(); i += 2)
+			{
+				AddTimedWearerAttribute(target, aura[4][i], aura[4][i+1], 0.55)
+			}
 		}
 		if (aura[5] > 0 && healpulse[target.GetEntityIndex()] <= Time())
 		{
@@ -130,6 +147,10 @@ function CivCheck()
 				SendGlobalGameEvent("player_healed", { patient = target.GetUserID(), healer = player.GetUserID(), amount = healed })
 			}
 			healpulse[target.GetEntityIndex()] = Time() + aura[6]
+		}
+		else if (aura[5] < 0 && healpulse[target.GetEntityIndex()] <= Time())
+		{
+			target.TakeDamageEx(null, player, null, NULLVECTOR, target.GetOrigin(), -aura[5], 2099200)
 		}
 		if (aura[10] > 0 && ammopulse[target.GetEntityIndex()] <= Time())
 		{
