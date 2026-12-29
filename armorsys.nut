@@ -34,16 +34,10 @@ Convars.RegisterConvar("cvs_armor_explosive_weakness", "2", "How much more damag
 			}
 		}
 
-		if (player.GetPlayerClass() == 4)
+		if (player.GetPlayerClass() != 8)
 		{
 			// Add an invis watch since we can't hyjack charge on demoman
-			local weapon = Entities.CreateByClassname("tf_weapon_invis")
-			NetProps.SetPropInt(weapon, "m_AttributeManager.m_Item.m_iItemDefinitionIndex", 30)
-			NetProps.SetPropBool(weapon, "m_AttributeManager.m_Item.m_bInitialized", true)
-			NetProps.SetPropBool(weapon, "m_bValidatedAttachedEntity", true)
-			weapon.SetTeam(player.GetTeam())
-			weapon.DispatchSpawn()
-			player.Weapon_Equip(weapon)
+			player.Weapon_Equip("TF_WEAPON_INVIS")
 		}
 
 		ToggleArmor(player, false)
@@ -347,24 +341,26 @@ function ToggleArmor(player, state)
 	local pc = player.GetPlayerClass() - 1
 	if (state)
 	{
-		if (pc == 3)
+		if (pc != 7)
 		{
 			player.SetSpyCloakMeter(99)
 		}
 		else
 		{
+			player.AddCustomAttribute("charge recharge rate increased", 0, 0)
 			player.AddCustomAttribute("ammo gives charge", 1, 0)
 			NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", 99)
 		}
 	}
 	else
 	{
-		if (pc == 3)
+		if (pc != 7)
 		{
 			player.SetSpyCloakMeter(100)
 		}
 		else
 		{
+			player.AddCustomAttribute("charge recharge rate increased", 0, 0)
 			player.AddCustomAttribute("ammo gives charge", 0, 0)
 			NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", 99)
 		}
