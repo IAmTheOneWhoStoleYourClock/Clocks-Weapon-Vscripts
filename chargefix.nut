@@ -14,7 +14,6 @@ if (!("chargingPlayers" in getroottable())) {
 	lastCharge <- array(PLAYERCAP, Time())
 	lastScream <- array(PLAYERCAP, Time())
 	isCharging <- array(PLAYERCAP, false)
-	currCharge <- array(PLAYERCAP, 100)
 	chargeEnd <- array(PLAYERCAP, 0)
 }
 
@@ -26,7 +25,7 @@ PrecacheSound("weapons/demo_charge_windup3.wav")
 PrecacheSound("weapons/demo_charge_hit_world1.wav")
 PrecacheSound("weapons/demo_charge_hit_world2.wav")
 
-local CHARGESOUNDS = ["Charge.Scout","Charge.Sniper","Charge.Soldier","Charge.Demo","Charge.Medic","Charge.Heavy","Charge.Pyro","Charge.Spy","Charge.Engineer","Charge.Civilian"]
+local CHARGESOUNDS = ["ScoutCharge.Charging","SniperCharge.Charging","SoldierCharge.Charging","DemoCharge.Charging","MedicCharge.Charging","HeavyCharge.Charging","PyroCharge.Charging","SpyCharge.Charging","EngineerCharge.Charging","CivilianCharge.Charging"]
 
 ::CTFPlayer.GetChargeTime <- function()
 {
@@ -63,43 +62,32 @@ function ChargePulse()
 		if (isCharging[playerindex])
 		{	
 			local chargecond = GetWearableAttribute(player,"charge cond", 0)
+			local charge = NetProps.GetPropFloat(player, "m_Shared.m_flChargeMeter")
 			if (chargecond)
 			{
 				player.AddCondEx(chargecond, 0.05, player)
 			}
-			if (player.InCond(17) && player.GetPlayerClass() == Constants.ETFClass.TF_CLASS_DEMOMAN)
-			{
-				currCharge[playerindex] = NetProps.GetPropFloat(player, "m_Shared.m_flChargeMeter")
-			}
-			else
-			{
-				currCharge[playerindex] = clamp(currCharge[playerindex] - (1.5/(player.GetChargeTime())),0,100)
-			}
-			if (currCharge[playerindex] <= chargeEnd[playerindex] || NetProps.GetPropFloat(player, "m_Shared.m_flChargeMeter") == 0)
+			if (charge <= chargeEnd[playerindex])
 			{
 				isCharging[playerindex] = false
-				currCharge[playerindex] = chargeEnd[playerindex]
+				NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 				EndCharge(player)
 			}
 
 			if (player.InCond(17))
 			{
-				local isMelee = MeleeWeapons.find(player.GetActiveWeapon().GetClassname()) != null
-				if (player.GetPlayerClass() != Constants.ETFClass.TF_CLASS_DEMOMAN)
+				player.AddCustomAttribute("major move speed bonus", player.GetChargePower(), 0.1) //player.AddCustomAttribute("major move speed bonus", 0.075 * player.GetChargePower(), 0.1)
+
+				if (player.GetActiveWeapon() && player.GetActiveWeapon().IsValid() && MeleeWeapons.find(player.GetActiveWeapon().GetClassname()) != null)
 				{
-					player.AddCustomAttribute("major move speed bonus", 2.6881 * player.GetChargePower(), 0.1)
-				}
-				else
-				{
-					player.AddCustomAttribute("major move speed bonus", player.GetChargePower(), 0.1) //player.AddCustomAttribute("major move speed bonus", 0.075 * player.GetChargePower(), 0.1)
-				}
-				if (currCharge[playerindex] < 33 && isMelee && !GetWearableAttribute(player, "lose demo charge on damage when charging", 0))
-				{
-					AddTimedAttribute(player.GetActiveWeapon(), "crits vs class", 1023, 4)
-				}
-				else if (currCharge[playerindex] < 75 && isMelee)
-				{
-					AddTimedAttribute(player.GetActiveWeapon(), "minicrits vs class", 1023, 4)
+					if (charge < 33 && !GetWearableAttribute(player, "lose demo charge on damage when charging", 0))
+					{
+						AddTimedAttribute(player.GetActiveWeapon(), "crits vs class", 1023, 4)
+					}
+					else if (charge < 75)
+					{
+						AddTimedAttribute(player.GetActiveWeapon(), "minicrits vs class", 1023, 4)
+					}
 				}
 
 				if (!GetWearableAttribute(player,"no charge impact range", 0))
@@ -115,7 +103,7 @@ function ChargePulse()
 						{
 							if (trace.Entity().GetTeam() != player.GetTeam())
 							{
-								local chargedmg = RemapValClamped(currCharge[playerindex], 90, 40, 15, 50) * GetWearableAttribute(player,"charge impact damage increased", 1) * GetWearableAttribute(player,"charge impact damage decreased", 1) * (1 + min(NetProps.GetPropInt(player, "m_Shared.m_iDecapitations") * 0.1, 0.5))
+								local chargedmg = RemapValClamped(charge, 90, 40, 15, 50) * GetWearableAttribute(player,"charge impact damage increased", 1) * GetWearableAttribute(player,"charge impact damage decreased", 1) * (1 + min(NetProps.GetPropInt(player, "m_Shared.m_iDecapitations") * 0.1, 0.5))
 								if (chargedmg > 0)
 								{
 									local weapon = GetChargeWeapon(player)
@@ -129,7 +117,7 @@ function ChargePulse()
 									player.EmitSound("DemoCharge.HitWorld")
 								}
 								isCharging[playerindex] = false
-								currCharge[playerindex] = chargeEnd[playerindex]
+								NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 								EndCharge(player)
 							}
 						}
@@ -137,49 +125,33 @@ function ChargePulse()
 						{
 							player.EmitSound("DemoCharge.HitWorld")
 							isCharging[playerindex] = false
-							currCharge[playerindex] = chargeEnd[playerindex]
+							NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 							EndCharge(player)
 						}
 					}
 				}
 			}
-			//NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", currCharge[playerindex])
 		}
 		else
 		{
-			currCharge[playerindex] = clamp(currCharge[playerindex] + (0.125 * player.GetChargeRechargeTime()),0,100)
 			local chargecost = 100 * GetWearableAttribute(player, "charge cost", 1)
-			if (currCharge[playerindex] >= chargecost && player.GetButtons() & 2048 && player.IsInValidState() && !player.GetGrapplingHookTarget() && player.GetContext("charge type") != "display" && lastCharge[playerindex] + GetWearableAttribute(player, "charge delay", 0) < Time())
+			local charge = NetProps.GetPropFloat(player, "m_Shared.m_flChargeMeter")
+			if (charge >= chargecost && player.GetButtons() & 2048 && player.IsInValidState() && !player.GetGrapplingHookTarget() && player.GetContext("charge type") != "display" && lastCharge[playerindex] + GetWearableAttribute(player, "charge delay", 0) < Time())
 			{
-				currCharge[playerindex] = ExecuteCharge(player, player.GetContext("charge type"), currCharge[playerindex], chargecost)
+				NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter",ExecuteCharge(player, player.GetContext("charge type"), charge, chargecost))
 			}
 		}
 	}
 }
 
-// In it's own less often updated function because it turns out it "lags" the game whenever it updates "m_Shared.m_flChargeMeter"? Weird but it doesn't need to be updated that often ig...
-function ChargePulseUpdateUI()
-{
-	foreach (player in chargingPlayers)
-	{
-		if (!player || !player.IsValid() || !player.IsPlayer())
-		{
-			chargingPlayers.remove(chargingPlayers.find(player))
-			continue
-		}
-		local playerindex = player.GetEntityIndex()
-		NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", currCharge[playerindex].tointeger())
-	}
-}
-
 UniqueRepeatingFunctionInTime(ChargePulse, 0)
-UniqueRepeatingFunctionInTime(ChargePulseUpdateUI, 0.1)
 
 function ExecuteCharge(player, type, charge, cost)
 {
 	if (endswith(type, "_active"))
 	{
-		if (player.GetActiveWeapon().GetAttributeString("has charge", "") == type)
+		local weapon = player.GetActiveWeapon()
+		if (weapon && weapon.IsValid() && weapon.GetAttributeString("has charge", "") == type)
 		{
 			type = type.slice(0,-7)
 		}
@@ -191,18 +163,16 @@ function ExecuteCharge(player, type, charge, cost)
 	local chargetime = player.GetChargeTime()
 	local chargepower = player.GetChargePower()
 	local playerindex = player.GetEntityIndex()
+
+	local doscream = false
 	// Cap screaming at a maximum of once every 4 seconds.
-	if (lastScream[playerindex] + 4 < Time())
-	{
-		player.EmitSound(CHARGESOUNDS[player.GetPlayerClass() - 1])
-		lastScream[playerindex] = Time()
-	}
 	switch (type)
 	{
 		case "regular":
 			StartCharge(player, cost)
 			break;
 		case "leap":
+			doscream = true
 			local eyeangle = AngleVectors(player.EyeAngles())
 			if (eyeangle.z < 0.4) // To ensure the leap works even if the player is looking too low
 			{
@@ -220,6 +190,7 @@ function ExecuteCharge(player, type, charge, cost)
 			charge -= cost
 			break;
 		case "leap_omni":
+			doscream = true
 			local eyeangle = AngleVectors(player.EyeAngles())
 			if (eyeangle.z < 0.4 && NetProps.GetPropEntity(player, "m_hGroundEntity") != null) // To ensure the leap works even if the player is looking too low
 			{
@@ -239,7 +210,7 @@ function ExecuteCharge(player, type, charge, cost)
 		case "leap_charge":
 			StartCharge(player, cost)
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			local eyeangle = AngleVectors(player.EyeAngles())
 			if (eyeangle.z < 0.4) // To ensure the leap works even if the player is looking too low
 			{
@@ -258,7 +229,7 @@ function ExecuteCharge(player, type, charge, cost)
 		case "leap_omni_charge":
 			StartCharge(player, cost)
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			local eyeangle = AngleVectors(player.EyeAngles())
 			if (eyeangle.z < 0.4 && NetProps.GetPropEntity(player, "m_hGroundEntity") != null) // To ensure the leap works even if the player is looking too low
 			{
@@ -275,12 +246,13 @@ function ExecuteCharge(player, type, charge, cost)
 			player.ApplyAbsVelocityImpulse(eyeangle * 1000 * chargepower)
 			break;
 		case "gravdash":
+			doscream = true
 			local dashvector = AngleVectors(player.EyeAngles()) * 700 * chargepower
 			player.SetAbsVelocity(dashvector)
 			playerJetDash[player.GetEntityIndex()] = dashvector
 			ReapeatingFunctionInTime(GravityDash, 0.1, [player])
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 		case "gravdash_charge":
 			StartCharge(player, cost)
@@ -289,36 +261,40 @@ function ExecuteCharge(player, type, charge, cost)
 			playerJetDash[player.GetEntityIndex()] = dashvector
 			ReapeatingFunctionInTime(GravityDash, 0.1, [player])
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 		case "gravdash_hold":
+			doscream = true
 			local dashvector = AngleVectors(player.EyeAngles()) * 700 * chargepower
 			player.SetAbsVelocity(dashvector)
 			playerJetDash[player.GetEntityIndex()] = dashvector
 			ReapeatingFunctionInTime(GravityDashHold, 0.1, [player])
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 		case "jetdash":
+			doscream = true
 			player.SetAbsVelocity(AngleVectors(player.EyeAngles()) * 700 * chargepower)
 			ReapeatingFunctionInTime(JetpackDash, 0.1, [player])
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 		case "jetdash_charge":
 			StartCharge(player, cost)
 			player.SetAbsVelocity(AngleVectors(player.EyeAngles()) * 700 * chargepower)
 			ReapeatingFunctionInTime(JetpackDash, 0.1, [player])
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 		case "jetdash_hold":
+			doscream = true
 			player.SetAbsVelocity(AngleVectors(player.EyeAngles()) * 700 * chargepower)
 			ReapeatingFunctionInTime(JetpackDashHold, 0.1, [player])
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 		case "skywards":
+			doscream = true
 			player.ApplyAbsVelocityImpulse(Vector(0,0,1000 * chargepower))
 			charge -= cost
 			break;
@@ -326,11 +302,17 @@ function ExecuteCharge(player, type, charge, cost)
 			StartCharge(player, cost)
 			player.ApplyAbsVelocityImpulse(Vector(0,0,1000 * chargepower))
 			isCharging[playerindex] = true
-			chargeEnd[playerindex] = currCharge[playerindex] - cost
+			chargeEnd[playerindex] = charge - cost
 			break;
 	}
+
+	if (doscream && lastScream[playerindex] + 4 < Time())
+	{
+		player.EmitSound(CHARGESOUNDS[player.GetPlayerClass() - 1])
+		lastScream[playerindex] = Time()
+	}
 	lastCharge[playerindex] = Time()
-	chargeEnd[playerindex] = max(currCharge[playerindex] - cost, 0)
+	chargeEnd[playerindex] = max(charge - cost, 0)
 	return charge
 }
 
@@ -351,7 +333,7 @@ function GravityDash(player)
 		{
 			local playerindex = player.GetEntityIndex()
 			isCharging[playerindex] = false
-			currCharge[playerindex] = chargeEnd[playerindex]
+			NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 			EndCharge(player)
 		}
 	}
@@ -374,7 +356,7 @@ function StartCharge(player, cost)
 		player.AddCond(17) //FunctionInTime(StartChargeDemo, 0, [player])
 	}
 	isCharging[playerindex] = true
-	chargeEnd[playerindex] = currCharge[playerindex] - cost
+	chargeEnd[playerindex] = NetProps.GetPropFloat(player, "m_Shared.m_flChargeMeter") - cost
 }
 
 //function StartChargeDemo(player)
@@ -399,7 +381,7 @@ function GravityDashHold(player)
 		{
 			local playerindex = player.GetEntityIndex()
 			isCharging[playerindex] = false
-			currCharge[playerindex] = chargeEnd[playerindex]
+			NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 			EndCharge(player)
 		}
 	}
@@ -434,7 +416,7 @@ function JetpackDashHold(player)
 		else
 		{
 			isCharging[playerindex] = false
-			currCharge[playerindex] = chargeEnd[playerindex]
+			NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 			EndCharge(player)
 			return false
 		}
@@ -522,7 +504,6 @@ function EndCharge(player)
 		NetProps.SetPropFloat(player, "m_Shared.m_flChargeMeter", 100)
 		isCharging[playerindex] = false
 		chargeEnd[playerindex] = 100
-		currCharge[playerindex] = 100
 		if (charge != "")
 		{
 			player.AddContext("charge type", charge, 0)
@@ -561,7 +542,7 @@ function MeleeSwingCharge()
 	if (isCharging[playerindex] && self.InCond(17) && (!self.GetActiveWeapon() || !self.GetActiveWeapon().GetAttribute("Attack not cancel charge", 0)))
 	{
 		isCharging[playerindex] = false
-		currCharge[playerindex] = chargeEnd[playerindex]
+		NetProps.SetPropFloat(self, "m_Shared.m_flChargeMeter", chargeEnd[playerindex])
 		EndCharge(self)
 		self.RemoveCustomAttribute("major move speed bonus")
 	}
